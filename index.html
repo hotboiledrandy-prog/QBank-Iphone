@@ -3536,8 +3536,32 @@ async function txOnce(storeNames, mode, fn) {
   return result;
 }
 
+// iPhone storage can fail when a whole large store is read in one go, so read a few records at a time.
+// A record that cannot be read at all is skipped, so one bad entry does not stop the app from opening.
+async function readInBatches(store, size = 25) {
+  const out = [];
+  let last;
+  let skipped = 0;
+  const after = () => (last === undefined ? null : IDBKeyRange.lowerBound(last, true));
+  for (;;) {
+    let rows;
+    try {
+      rows = await tx(store, 'readonly', (s) => wrap(s.getAll(after(), size)));
+    } catch (e) {
+      if (size > 1) { size = 1; continue; }
+      const [key] = await tx(store, 'readonly', (s) => wrap(s.getAllKeys(after(), 1)));
+      if (key === undefined || ++skipped > 20) throw e;
+      last = key;
+      continue;
+    }
+    if (!rows.length) return out;
+    for (const r of rows) out.push(r);
+    last = rows[rows.length - 1][STORES[store].keyPath];
+  }
+}
+
 const idbImpl = {
-  getAll: (store) => tx(store, 'readonly', (s) => wrap(s.getAll())),
+  getAll: (store) => (IOS ? readInBatches(store) : tx(store, 'readonly', (s) => wrap(s.getAll()))),
   get: (store, key) => tx(store, 'readonly', (s) => wrap(s.get(key))),
   put: (store, value) => tx(store, 'readwrite', (s) => wrap(s.put(value))),
   // Large imports are written in small batches (about 4 MB each) to go easy on iPhone storage.
@@ -3666,6 +3690,11 @@ async function buildSnapshot() {
 // Returns the packed questions, or null when they cannot be trusted (the caller then reads the normal store).
 async function readSnapshot() {
   if (memMode) return null;
+  if (IOS) {
+    // not used on iPhone: remove any copy left by an earlier version
+    await tx('qcache', 'readwrite', (s) => wrap(s.clear())).catch(() => {});
+    return null;
+  }
   try {
     const [state, rows, count] = await tx(['qcache', 'questions'], 'readonly', (sc, sq) =>
       Promise.all([wrap(sc.get('state')), wrap(sc.getAll()), wrap(sq.count())])
@@ -9818,7 +9847,7 @@ function settingsView(el) {
       } catch (err) {
         let saved = '?';
         try { saved = (await __req('db').db.getAll('questions')).length; } catch { /* storage still failing */ }
-        toast(`${String((err && err.message) || err || 'Could not restore this file.')} [v6, ${err?.name || 'error'}, file ${mb} MB, ${saved} questions saved] Close the app fully, reopen it and restore the same file again.`, { ms: 60000 });
+        toast(`${String((err && err.message) || err || 'Could not restore this file.')} [v7, ${err?.name || 'error'}, file ${mb} MB, ${saved} questions saved] Close the app fully, reopen it and restore the same file again.`, { ms: 60000 });
       }
       try { t.value = ''; } catch { /* ignore */ }
     }
@@ -10586,7 +10615,22 @@ async function boot() {
 
 boot().catch((e) => {
   console.error(e);
-  app.innerHTML = `<div class="screen"><div class="card empty"><h2 class="h2">Could not start</h2><p>${esc(e.message || 'Unknown error')}</p></div></div>`;
+  app.innerHTML = `<div class="screen"><div class="card empty"><h2 class="h2">Could not start</h2><p>${esc(e.message || 'Unknown error')}</p><p class="small muted">Version 7</p>
+    <button class="btn primary" id="boot-retry">Try again</button> <button class="btn secondary" id="boot-reset">Erase saved data</button></div></div>`;
+  app.querySelector('#boot-retry').onclick = () => location.reload();
+  let sure = false;
+  app.querySelector('#boot-reset').onclick = (ev) => {
+    const b = ev.currentTarget;
+    if (!sure) {
+      sure = true;
+      b.textContent = 'Tap again to erase everything on this device';
+      return;
+    }
+    b.textContent = 'Erasing…';
+    const req = indexedDB.deleteDatabase('qbank');
+    req.onsuccess = () => location.reload();
+    req.onerror = req.onblocked = () => { b.textContent = 'Could not erase. Delete the app icon instead.'; };
+  };
 });
 
 
