@@ -3490,6 +3490,7 @@ function openDB() {
 }
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const isDroppedDB = (e) =>
   e?.name === 'UnknownError' || e?.name === 'InvalidStateError' || /Indexed Database server|connection is closing/i.test(e?.message || '');
 
@@ -3512,9 +3513,9 @@ async function tx(storeNames, mode, fn) {
     try {
       return await txOnce(storeNames, mode, fn);
     } catch (e) {
-      if (attempt >= 4 || !isDroppedDB(e)) throw e;
+      if (attempt >= 6 || !isDroppedDB(e)) throw e;
       await resetDB();
-      await pause(300 * attempt);
+      await pause(500 * attempt);
     }
   }
 }
@@ -3547,12 +3548,14 @@ const idbImpl = {
       const part = batch;
       batch = [];
       size = 0;
-      if (part.length) await tx(store, 'readwrite', (s) => { for (const v of part) s.put(v); });
+      if (!part.length) return;
+      await tx(store, 'readwrite', (s) => { for (const v of part) s.put(v); });
+      if (IOS) await pause(60);
     };
     for (const v of values) {
       batch.push(v);
       size += 1000 + (v.img?.length || 0) + (v.expImg?.length || 0) + (v.data?.length || 0);
-      if (batch.length >= 200 || size >= 4000000) await flush();
+      if (batch.length >= (IOS ? 25 : 200) || size >= (IOS ? 1000000 : 4000000)) await flush();
     }
     await flush();
   },
@@ -3616,7 +3619,7 @@ function markSnapshotStale() {
 }
 
 async function buildSnapshot() {
-  if (memMode || !snapSource) return;
+  if (memMode || !snapSource || IOS) return;
   if (snapBusy) return scheduleSnapshot(2000);
   snapBusy = true;
   try {
@@ -5020,9 +5023,10 @@ async function restoreBackup(data, mode = 'merge') {
     if (!q?.id || !Array.isArray(q.opts)) continue;
     const existing = S.qs.get(q.id);
     const next = normalizeQuestion({ ...q, order: existing?.order ?? q.order ?? order++ });
+    stats.questions++;
+    if (existing && JSON.stringify(existing) === JSON.stringify(next)) continue;
     S.qs.set(next.id, next);
     qw.push(next);
-    stats.questions++;
   }
   // progress: keep whichever record has seen more of the question
   const pw = [];
@@ -9812,7 +9816,9 @@ function settingsView(el) {
           navigate('#/home');
         }
       } catch (err) {
-        toast(String((err && err.message) || err || 'Could not restore this file.'), { ms: 12000 });
+        let saved = '?';
+        try { saved = (await __req('db').db.getAll('questions')).length; } catch { /* storage still failing */ }
+        toast(`${String((err && err.message) || err || 'Could not restore this file.')} [v6, ${err?.name || 'error'}, file ${mb} MB, ${saved} questions saved] Close the app fully, reopen it and restore the same file again.`, { ms: 60000 });
       }
       try { t.value = ''; } catch { /* ignore */ }
     }
