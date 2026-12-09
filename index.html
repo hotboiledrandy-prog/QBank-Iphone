@@ -3453,7 +3453,8 @@ __def('db', function (__req) {
 'use strict';
 // Tiny promise wrapper around IndexedDB. Everything the app stores lives here, on the device.
 const DB_NAME = 'qbank';
-const DB_VERSION = 2;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const DB_VERSION = IOS ? 3 : 2;
 const STORES = {
   questions: { keyPath: 'id' },
   progress: { keyPath: 'id' },
@@ -3462,6 +3463,7 @@ const STORES = {
   meta: { keyPath: 'key' },
   qcache: { keyPath: 'key' }, // packed copy of the questions that loads much faster at startup (rebuilt automatically)
 };
+if (IOS) STORES.images = { keyPath: 'key' };
 
 let dbPromise = null;
 
@@ -3490,7 +3492,6 @@ function openDB() {
 }
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const isDroppedDB = (e) =>
   e?.name === 'UnknownError' || e?.name === 'InvalidStateError' || /Indexed Database server|connection is closing/i.test(e?.message || '');
 
@@ -3555,9 +3556,90 @@ async function readInBatches(store, size = 25) {
       continue;
     }
     if (!rows.length) return out;
+    if (store === 'questions') {
+      const inline = rows.filter((r) => IMG_FIELDS.some((f) => isInline(r[f])));
+      if (inline.length) {
+        await moveImagesOut(inline);
+        await idbImpl.putMany('questions', inline);
+      }
+    }
     for (const r of rows) out.push(r);
     last = rows[rows.length - 1][STORES[store].keyPath];
   }
+}
+
+const IMG_FIELDS = ['img', 'expImg'];
+const isInline = (v) => typeof v === 'string' && v.startsWith('data:');
+// reference format: qimg:<length>:<question id>:<field>
+const imageKey = (ref) => ref.slice(ref.indexOf(':', 5) + 1);
+const imageKeysOf = (ids) => ids.flatMap((id) => IMG_FIELDS.map((f) => id + ':' + f));
+
+// Moves inline pictures into the images store and leaves a reference on the question object,
+// so the large text can be freed from memory.
+async function moveImagesOut(questions) {
+  let rows = [];
+  let swaps = [];
+  let size = 0;
+  const flush = async () => {
+    if (!rows.length) return;
+    await idbImpl.putMany('images', rows);
+    for (const [q, f, ref] of swaps) q[f] = ref;
+    rows = [];
+    swaps = [];
+    size = 0;
+  };
+  for (const q of questions) {
+    for (const f of IMG_FIELDS) {
+      if (!isInline(q[f])) continue;
+      const key = q.id + ':' + f;
+      rows.push({ key, data: q[f] });
+      swaps.push([q, f, 'qimg:' + q[f].length + ':' + key]);
+      size += q[f].length;
+    }
+    if (size >= 1000000) await flush();
+  }
+  await flush();
+}
+
+// Copies of the questions with their pictures put back (for backups and exports).
+async function withImages(questions) {
+  const out = [];
+  for (const q of questions) {
+    const copy = { ...q };
+    for (const f of IMG_FIELDS) {
+      if (!copy[f]?.startsWith?.('qimg:')) continue;
+      const row = await idbImpl.get('images', imageKey(copy[f]));
+      copy[f] = row?.data || '';
+    }
+    out.push(copy);
+  }
+  return out;
+}
+
+// Whenever a picture reference appears on screen, load that one picture.
+if (IOS) {
+  const show = async (el) => {
+    const ref = el.getAttribute('src');
+    if (!ref?.startsWith('qimg:')) return;
+    el.removeAttribute('src');
+    el.removeAttribute('loading');
+    try {
+      const row = await idbImpl.get('images', imageKey(ref));
+      if (row) el.src = row.data;
+    } catch (e) {
+      console.warn('Could not load a picture', e);
+    }
+  };
+  new MutationObserver((list) => {
+    for (const m of list) {
+      if (m.type === 'attributes') { if (m.target.tagName === 'IMG') show(m.target); continue; }
+      for (const n of m.addedNodes) {
+        if (n.nodeType !== 1) continue;
+        if (n.tagName === 'IMG') show(n);
+        else n.querySelectorAll('img[src^="qimg:"]').forEach(show);
+      }
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
 }
 
 const idbImpl = {
@@ -3721,6 +3803,17 @@ const db = new Proxy(
   {
     get: (_, name) => (...args) => {
       if (memMode) return memImpl[name](...args);
+      if (IOS && args[0] === 'questions' && QUESTION_WRITES.has(name)) {
+        return (async () => {
+          if (name === 'put') await moveImagesOut([args[1]]);
+          if (name === 'putMany') await moveImagesOut(args[1]);
+          await markSnapshotStale();
+          await idbImpl[name](...args);
+          if (name === 'delete') await idbImpl.deleteMany('images', imageKeysOf([args[1]]));
+          if (name === 'deleteMany') await idbImpl.deleteMany('images', imageKeysOf(args[1]));
+          if (name === 'clear') await idbImpl.clear('images');
+        })();
+      }
       const touches = name === 'clearAll' || (args[0] === 'questions' && QUESTION_WRITES.has(name));
       if (!touches) return idbImpl[name](...args);
       // store the "stale" marker first, then do the write
@@ -3748,7 +3841,7 @@ async function initDB() {
   }
 }
 
-return { openDB, db, initDB, readSnapshot, setSnapshotSource, scheduleSnapshot };
+return { openDB, db, initDB, readSnapshot, setSnapshotSource, scheduleSnapshot, withImages, IOS };
 });
 
 __def('importer', function (__req) {
@@ -5053,7 +5146,13 @@ async function restoreBackup(data, mode = 'merge') {
     const existing = S.qs.get(q.id);
     const next = normalizeQuestion({ ...q, order: existing?.order ?? q.order ?? order++ });
     stats.questions++;
-    if (existing && JSON.stringify(existing) === JSON.stringify(next)) continue;
+    if (existing) {
+      const cmp = { ...next };
+      for (const f of ['img', 'expImg']) {
+        if (existing[f]?.startsWith?.('qimg:' + cmp[f]?.length + ':') && cmp[f].startsWith('data:')) cmp[f] = existing[f];
+      }
+      if (JSON.stringify(existing) === JSON.stringify(cmp)) continue;
+    }
     S.qs.set(next.id, next);
     qw.push(next);
   }
@@ -9626,6 +9725,30 @@ function settingsView(el) {
     };
   }
 
+  // Builds the file in small pieces, each handed to the browser as a Blob so it leaves working memory.
+  async function partsWithImages(obj, onProgress, mapQuestion = (q) => q) {
+    const { withImages } = __req('db');
+    const parts = [];
+    const keys = Object.keys(obj);
+    for (let k = 0; k < keys.length; k++) {
+      const v = obj[keys[k]];
+      const head = (k ? ',' : '{') + JSON.stringify(keys[k]) + ':';
+      if (keys[k] !== 'questions') {
+        parts.push(new Blob([head + (JSON.stringify(v) ?? 'null')]));
+        continue;
+      }
+      parts.push(new Blob([head + '[']));
+      for (let i = 0; i < v.length; i += 50) {
+        const group = await withImages(v.slice(i, i + 50));
+        parts.push(new Blob([(i ? ',' : '') + group.map((q) => JSON.stringify(mapQuestion(q))).join(',')]));
+        onProgress?.(Math.min(v.length, i + 50), v.length);
+      }
+      parts.push(new Blob([']']));
+    }
+    parts.push(new Blob(['}']));
+    return parts;
+  }
+
   async function doExport(name, text, type, okMsg) {
     const r = await saveFile(name, text, type);
     if (r === 'saved') toast(window.__savedTo ? 'Backup saved to ' + window.__savedTo : okMsg, { ms: window.__savedTo ? 6000 : 2500 }), (window.__savedTo = '');
@@ -9719,7 +9842,10 @@ function settingsView(el) {
       await new Promise((res) => setTimeout(res, 60));
       let r;
       try {
-        r = await doExport(`qbank-backup-${dayKey()}.json`, makeBackupStream((d, t) => prog.set(d, t, 'You can keep using the app.')), 'application/json', 'Backup saved');
+        const content = __req('db').IOS
+          ? await partsWithImages(makeBackup(), (d, t) => prog.set(d, t, 'Keep the app open.'))
+          : makeBackupStream((d, t) => prog.set(d, t, 'You can keep using the app.'));
+        r = await doExport(`qbank-backup-${dayKey()}.json`, content, 'application/json', 'Backup saved');
         prog.set(1, 1, 'Done. Opening the share screen.');
       } catch (err) {
         r = 'failed';
@@ -9734,6 +9860,7 @@ function settingsView(el) {
         if (location.hash === '#/settings') navigate('#/settings'); // refresh "Last backup" only if still on this screen
       }
     } else if (act === 'backup-copy') {
+      if (__req('db').IOS) return toast('On iPhone, use Save backup. The text is too large to copy.', { ms: 5000 });
       if (await copyText(JSON.stringify(makeBackup()))) {
         await setLastBackup();
         toast('Backup text copied. Paste it somewhere safe, such as a note to yourself.', { ms: 5000 });
@@ -9762,7 +9889,10 @@ function settingsView(el) {
         }
       );
     } else if (act === 'export-json') {
-      doExport(`qbank-questions-${dayKey()}.json`, questionsToJSON([...S.qs.values()]), 'application/json', 'Questions saved');
+      const content = __req('db').IOS
+        ? await partsWithImages({ format: 'qbank-questions', version: 1, questions: [...S.qs.values()] }, null, (q) => JSON.parse(questionsToJSON([q])).questions[0])
+        : questionsToJSON([...S.qs.values()]);
+      doExport(`qbank-questions-${dayKey()}.json`, content, 'application/json', 'Questions saved');
     } else if (act === 'export-csv') {
       doExport(`qbank-questions-${dayKey()}.csv`, questionsToCSV([...S.qs.values()]), 'text/csv', 'Questions saved');
     } else if (act === 'reset-progress') {
@@ -9847,7 +9977,7 @@ function settingsView(el) {
       } catch (err) {
         let saved = '?';
         try { saved = (await __req('db').db.getAll('questions')).length; } catch { /* storage still failing */ }
-        toast(`${String((err && err.message) || err || 'Could not restore this file.')} [v7, ${err?.name || 'error'}, file ${mb} MB, ${saved} questions saved] Close the app fully, reopen it and restore the same file again.`, { ms: 60000 });
+        toast(`${String((err && err.message) || err || 'Could not restore this file.')} [v9, ${err?.name || 'error'}, file ${mb} MB, ${saved} questions saved] Close the app fully, reopen it and restore the same file again.`, { ms: 60000 });
       }
       try { t.value = ''; } catch { /* ignore */ }
     }
@@ -10615,7 +10745,7 @@ async function boot() {
 
 boot().catch((e) => {
   console.error(e);
-  app.innerHTML = `<div class="screen"><div class="card empty"><h2 class="h2">Could not start</h2><p>${esc(e.message || 'Unknown error')}</p><p class="small muted">Version 7</p>
+  app.innerHTML = `<div class="screen"><div class="card empty"><h2 class="h2">Could not start</h2><p>${esc(e.message || 'Unknown error')}</p><p class="small muted">Version 9</p>
     <button class="btn primary" id="boot-retry">Try again</button> <button class="btn secondary" id="boot-reset">Erase saved data</button></div></div>`;
   app.querySelector('#boot-retry').onclick = () => location.reload();
   let sure = false;
