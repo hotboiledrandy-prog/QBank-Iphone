@@ -849,6 +849,9 @@ details.card[open] summary { margin-bottom: 12px; }
 #lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; overflow: hidden; overscroll-behavior: contain; touch-action: none; user-select: none; -webkit-user-select: none; }
 #lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 6px; touch-action: none; will-change: transform; -webkit-user-drag: none; }
 #lightbox .lb-x { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; z-index: 1; }
+#lightbox .lb-dl { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 66px; height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: rgba(255,255,255,.18); color: #fff; font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
+#lightbox .lb-dl:hover, #lightbox .lb-x:hover { background: rgba(255,255,255,.3); }
+#lightbox .lb-dl[disabled] { opacity: .7; cursor: default; }
 #lightbox .lb-hint { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255,255,255,.75); font-size: 12px; pointer-events: none; }
 
 /* ---------- theme personality ---------- */
@@ -956,6 +959,14 @@ details.mtopic > summary { font: 600 15px/1.3 var(--f-ui); padding: 12px 16px; b
 .nt-title { font: 700 17px/1.3 var(--f-display); letter-spacing: -0.01em; }
 .nt-body { margin-top: 10px; overflow-wrap: anywhere; }
 .nt-body.clamped { max-height: 9.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.nt-imgs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.nt-imgs img.qimg { width: 96px; height: 96px; max-height: 96px; object-fit: cover; margin: 0; border-radius: 10px; }
+.nt-imgs.big img.qimg { width: calc(50% - 4px); height: auto; max-height: 220px; object-fit: cover; }
+.nt-imgs.big img.qimg:only-child { width: auto; max-width: 100%; max-height: 300px; }
+.nt-ed { position: relative; width: 84px; height: 84px; flex: none; }
+.nt-ed img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; background: #fff; }
+.nt-ed button { position: absolute; top: -7px; right: -7px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface); background: var(--bad); color: #fff; display: grid; place-items: center; padding: 0; }
+.nt-imgs-badge { display: inline-flex; align-items: center; gap: 4px; }
 .nt-more { margin-top: 2px; padding: 0 4px; min-height: 32px; }
 .nt-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .nt-acts .icon-btn { margin-left: auto; color: var(--bad); }
@@ -2136,8 +2147,8 @@ button.dd-btn:disabled { opacity: .55; }
 
 /* Marrow: a dot per question (grey, green right, red wrong, ring on the current one) in place of the progress line */
 .qdots { display: none; }
-:root[data-theme='marrowdark'] .qprog, :root[data-theme='marrowlight'] .qprog { display: none; }
-:root[data-theme='marrowdark'] .qdots, :root[data-theme='marrowlight'] .qdots { display: flex; flex-wrap: wrap; gap: 11px; padding: 14px 18px 8px; --dot: #4a5053; --dot-ring: var(--sea); }
+:root[data-qdots][data-theme='marrowdark'] .qprog, :root[data-qdots][data-theme='marrowlight'] .qprog { display: none; }
+:root[data-qdots][data-theme='marrowdark'] .qdots, :root[data-qdots][data-theme='marrowlight'] .qdots { display: flex; flex-wrap: wrap; gap: 11px; padding: 14px 18px 8px; --dot: #4a5053; --dot-ring: var(--sea); }
 :root[data-theme='marrowlight'] .qdots { --dot: #d9c98a; }
 .qdots i { width: 11px; height: 11px; border-radius: 50%; background: var(--dot, #888); display: block; flex: none; transition: background .2s, box-shadow .2s; }
 .qdots.many { gap: 6px; }
@@ -2305,13 +2316,6 @@ html:root[data-theme='sakura'] .today .ring .mid { background: radial-gradient(c
 /* ---------- Synthwave ---------- */
 html:root[data-theme='synthwave'] body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='300' viewBox='0 0 390 300' %3E%3Cstyle%3E.t{animation:t 3s ease-in-out infinite}@keyframes t{0%25,100%25{opacity:.12}50%25{opacity:.8}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}%3C/style%3E%3Ccircle class='t' style='animation-delay:0.00s' cx='23' cy='11' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:2.63s' cx='120' cy='64' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:2.26s' cx='217' cy='117' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:1.89s' cx='314' cy='170' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:1.52s' cx='21' cy='223' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:1.15s' cx='118' cy='276' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:0.78s' cx='215' cy='29' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:0.41s' cx='312' cy='82' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:0.04s' cx='19' cy='135' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:2.67s' cx='116' cy='188' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:2.30s' cx='213' cy='241' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:1.93s' cx='310' cy='294' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:1.56s' cx='17' cy='47' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:1.19s' cx='114' cy='100' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:0.82s' cx='211' cy='153' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:0.45s' cx='308' cy='206' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:0.08s' cx='15' cy='259' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:2.71s' cx='112' cy='12' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:2.34s' cx='209' cy='65' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:1.97s' cx='306' cy='118' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:1.60s' cx='13' cy='171' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:1.23s' cx='110' cy='224' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:0.86s' cx='207' cy='277' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:0.49s' cx='304' cy='30' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:0.12s' cx='11' cy='83' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:2.75s' cx='108' cy='136' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:2.38s' cx='205' cy='189' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:2.01s' cx='302' cy='242' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:1.64s' cx='9' cy='295' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:1.27s' cx='106' cy='48' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:0.90s' cx='203' cy='101' r='0.7' fill='%23fff'/%3E%3Ccircle class='t' style='animation-delay:0.53s' cx='300' cy='154' r='1' fill='%2335e1ff'/%3E%3Ccircle class='t' style='animation-delay:0.16s' cx='7' cy='207' r='1.4' fill='%23ff9ad0'/%3E%3Ccircle class='t' style='animation-delay:2.79s' cx='104' cy='260' r='0.7' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 390px 300px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' %3E%3Cstyle%3E.sl{animation:sl 4s linear infinite}@keyframes sl{0%25{transform:translateY(-16px) scaleY(1);}100%25{transform:translateY(110px) scaleY(1)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}%3C/style%3E%3Cdefs%3E%3ClinearGradient id='gb' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe66d'/%3E%3Cstop offset='.5' stop-color='%23ff8a5c'/%3E%3Cstop offset='1' stop-color='%23ff2e97'/%3E%3C/linearGradient%3E%3Cmask id='mb' maskUnits='userSpaceOnUse' x='10' y='10' width='220' height='220'%3E%3Crect x='10' y='10' width='220' height='220' fill='white'/%3E%3Crect class='sl' style='animation-delay:0.0s' x='10' y='120' width='220' height='6' fill='black'/%3E%3Crect class='sl' style='animation-delay:-0.8s' x='10' y='120' width='220' height='6' fill='black'/%3E%3Crect class='sl' style='animation-delay:-1.6s' x='10' y='120' width='220' height='6' fill='black'/%3E%3Crect class='sl' style='animation-delay:-2.4s' x='10' y='120' width='220' height='6' fill='black'/%3E%3Crect class='sl' style='animation-delay:-3.2s' x='10' y='120' width='220' height='6' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='110' fill='url(%23gb)' mask='url(%23mb)'/%3E%3C/svg%3E") center calc(70vh - 60px) / 220px 220px no-repeat; opacity: .75; }
-html:root[data-theme='synthwave'] body::after { content: ''; position: fixed; left: -60%; right: -60%; top: 70vh; height: 60vh; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, #ff4fa3 0 2px, transparent 2px),
-    linear-gradient(180deg, #130a26 0, rgba(19, 10, 38, 0) 34%),
-    repeating-linear-gradient(90deg, rgba(255, 79, 163, .6) 0 1.5px, transparent 1.5px 44px),
-    repeating-linear-gradient(0deg, rgba(53, 225, 255, .55) 0 1.5px, transparent 1.5px 44px),
-    #130a26;
-  transform-origin: 50% 0; transform: perspective(300px) rotateX(48deg); }
 html:root[data-theme='synthwave'] .today { isolation: isolate; border: 1px solid rgba(255, 122, 190, .75); box-shadow: 0 0 0 1px rgba(53, 225, 255, .25), 0 0 30px -6px rgba(255, 79, 163, .75); background: linear-gradient(135deg, #1b0942 0%, #4a1478 60%, #7d1c86 100%); }
 html:root[data-theme='synthwave'] .today::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='200' viewBox='0 0 360 200' preserveAspectRatio='xMaxYMax slice'%3E%3Cstyle%3E.sl{animation:sl 4s linear infinite}@keyframes sl{0%25{transform:translateY(-8px) scaleY(1);}100%25{transform:translateY(54px) scaleY(1)}}.h{animation:h 2.5s cubic-bezier(.55,0,1,.6) infinite}@keyframes h{0%25{transform:translateY(0);opacity:0}15%25{opacity:.8}100%25{transform:translateY(54px);opacity:1}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}%3C/style%3E%3Cdefs%3E%3ClinearGradient id='gh' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe66d'/%3E%3Cstop offset='.5' stop-color='%23ff8a5c'/%3E%3Cstop offset='1' stop-color='%23ff2e97'/%3E%3C/linearGradient%3E%3Cmask id='mh' maskUnits='userSpaceOnUse' x='238' y='38' width='108' height='108'%3E%3Crect x='238' y='38' width='108' height='108' fill='white'/%3E%3Crect class='sl' style='animation-delay:0.0s' x='238' y='92' width='108' height='6' fill='black'/%3E%3Crect class='sl' style='animation-delay:-0.8s' x='238' y='92' width='108' height='6' fill='black'/%3E%3Crect class='sl' style='animation-delay:-1.6s' x='238' y='92' width='108' height='6' fill='black'/%3E%3Crect class='sl' style='animation-delay:-2.4s' x='238' y='92' width='108' height='6' fill='black'/%3E%3Crect class='sl' style='animation-delay:-3.2s' x='238' y='92' width='108' height='6' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx='292' cy='92' r='54' fill='url(%23gh)' mask='url(%23mh)'/%3E%3Cpath d='M222 146L252 129L266 137L284 125L312 146Z' fill='%232a0f5c' stroke='%2335e1ff' stroke-width='1.2' opacity='.95'/%3E%3Cpath d='M270 146L320 126L340 137L360 128V146Z' fill='%231d0a45' stroke='%23ff4fa3' stroke-width='1.2'/%3E%3Crect x='0' y='146' width='360' height='54' fill='%2316082f' opacity='.55'/%3E%3Cpath d='M0 146H360' stroke='%2335e1ff' stroke-width='1.6'/%3E%3Cpath d='M158 146L-290 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M172 146L-220 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M186 146L-150 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M200 146L-80 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M214 146L-10 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M228 146L60 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M242 146L130 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M256 146L200 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M270 146L270 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M284 146L340 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M298 146L410 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M312 146L480 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M326 146L550 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M340 146L620 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M354 146L690 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Cpath d='M368 146L760 200' stroke='%23ff4fa3' stroke-width='1' opacity='.7'/%3E%3Crect class='h' style='animation-delay:0.0s' x='0' y='146' width='360' height='1.2' fill='%23ff4fa3'/%3E%3Crect class='h' style='animation-delay:-0.5s' x='0' y='146' width='360' height='1.2' fill='%23ff4fa3'/%3E%3Crect class='h' style='animation-delay:-1.0s' x='0' y='146' width='360' height='1.2' fill='%23ff4fa3'/%3E%3Crect class='h' style='animation-delay:-1.5s' x='0' y='146' width='360' height='1.2' fill='%23ff4fa3'/%3E%3Crect class='h' style='animation-delay:-2.0s' x='0' y='146' width='360' height='1.2' fill='%23ff4fa3'/%3E%3C/svg%3E") right bottom / cover no-repeat; opacity: .8; }
 html:root[data-theme='synthwave'] .today .big, html:root[data-theme='synthwave'] .today .eyebrow, html:root[data-theme='synthwave'] .today .stats { text-shadow: 0 1px 6px #12042c, 0 0 14px #12042c; }
@@ -2327,7 +2331,7 @@ html:root[data-theme='synthwave'] .fx-confetti i { width: 4px; height: 20px; bor
 .tswatch[data-theme='synthwave']::before { background: radial-gradient(circle at 50% 100%, #ffe66d 0 7px, #ff5c93 14px, transparent 15px), linear-gradient(#2a0f5c, #8a1fa8); border-bottom: 2px solid #35e1ff; }
 /* keep question screens calm: scenery is dimmed behind a quiz */
 html:root[data-theme='sakura'] body:has(.quiz)::before, html:root[data-theme='sakura'] body:has(.quiz)::after { opacity: .3; }
-html:root[data-theme='synthwave'] body:has(.quiz)::before, html:root[data-theme='synthwave'] body:has(.quiz)::after { opacity: .22; }
+html:root[data-theme='synthwave'] body:has(.quiz)::before { opacity: .22; }
 
 /* ---------- Liquid Glass (background stays still; only small layers move) ---------- */
 html:root:is([data-theme='glass'], [data-theme='glassdark']) body::after { content: ''; position: fixed; left: 0; right: 0; top: 0; height: 200vh; z-index: -1; pointer-events: none;
@@ -2370,7 +2374,6 @@ html:root:is([data-theme='glass'], [data-theme='glassdark']) .fx-confetti i { wi
   html:root[data-theme='sakura'] .btn.primary { animation: th-shine 5s ease-in-out infinite; }
   html:root[data-theme='sakura'] .opt.correct .key { animation: sk-bloom .7s var(--ease-spring) both; }
   /* synthwave */
-  html:root[data-theme='synthwave'] body::after { animation: sw-road 1.4s linear infinite; }
   html:root[data-theme='synthwave'] .page-head .h1 { animation: sw-neon 6s linear infinite; }
   html:root[data-theme='synthwave'] .btn.primary { animation: th-shine 3.5s linear infinite, sw-pulse 2s ease-in-out infinite; }
   html:root[data-theme='synthwave'] .nav::before { animation: sw-flow 5s linear infinite; }
@@ -2391,7 +2394,6 @@ html:root:is([data-theme='glass'], [data-theme='glassdark']) .fx-confetti i { wi
 @keyframes sk-spin { to { transform: rotate(360deg); } }
 @keyframes sk-bloom { 0% { transform: scale(.6) rotate(-40deg); box-shadow: 0 0 0 0 rgba(232,104,157,.8); } 100% { transform: none; box-shadow: 0 0 0 14px rgba(232,104,157,0); } }
 @keyframes th-shine { from { background-position: 200% 0; } to { background-position: -20% 0; } }
-@keyframes sw-road { from { transform: perspective(300px) rotateX(48deg) translateY(-44px); } to { transform: perspective(300px) rotateX(48deg) translateY(0); } }
 @keyframes sw-neon { 0%, 91%, 94%, 97%, 100% { opacity: 1; } 92%, 96% { opacity: .55; } }
 @keyframes sw-pulse { 0%, 100% { box-shadow: 0 0 12px -4px rgba(255,79,163,.7); } 50% { box-shadow: 0 0 26px -2px rgba(255,79,163,1); } }
 @keyframes sw-flow { to { background-position: -200% 0; } }
@@ -2818,7 +2820,93 @@ html:root[data-theme='aurora'] .fx-confetti i { width: 7px; height: 7px; border-
 @keyframes am-hue { to { background-position: 100% 0; } }
 @keyframes am-march-e { to { background-position: 11px 0; } }
 @keyframes am-march-i { from { clip-path: inset(0 100% 0 0); } 60%, to { clip-path: inset(0 0 0 0); } }
+/* synthwave floor: horizon and fade stay still, only the grid scrolls (one 44px cell per loop) */
+#amb .sw-floor { left: -60%; right: -60%; top: 70vh; height: 60vh; overflow: hidden; background: #130a26; transform-origin: 50% 0; transform: perspective(300px) rotateX(48deg); }
+#amb .sw-grid { position: absolute; left: 0; right: 0; top: -44px; bottom: 0; will-change: transform; animation: sw-scroll 1.4s linear infinite;
+  background: repeating-linear-gradient(90deg, rgba(255, 79, 163, .6) 0 1.5px, transparent 1.5px 44px), repeating-linear-gradient(0deg, rgba(53, 225, 255, .55) 0 1.5px, transparent 1.5px 44px); }
+@keyframes sw-scroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 44px, 0); } }
+#amb .sw-fade { position: absolute; inset: 0; background: linear-gradient(180deg, #ff4fa3 0 2px, transparent 2px), linear-gradient(180deg, #130a26 0, rgba(19, 10, 38, 0) 34%); }
+
+/* neo: sticker shapes, highlighter headings, coloured tiles */
+#amb .neo-pop { animation: neo-bob var(--t) ease-in-out var(--d) infinite alternate; }
+@keyframes neo-bob { from { transform: translate3d(0, -9px, 0) rotate(-12deg); } to { transform: translate3d(0, 11px, 0) rotate(14deg); } }
+html:root[data-theme='neo'] .page-head .h1 { display: inline-block; font-size: 28px; white-space: nowrap; padding: 0 .2em .04em; background: var(--amber); border: 2.5px solid var(--ink); border-radius: 10px; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-1.5deg); }
+html:root[data-theme='neo'] .section-title { display: inline-block; padding: 3px 10px; background: var(--ink); color: #fff4d6; border-radius: 7px; box-shadow: 3px 3px 0 var(--sea); transform: rotate(-1deg); }
+html:root[data-theme='neo'] .tile:nth-child(4n+1) { background: #ffd9ec; }
+html:root[data-theme='neo'] .tile:nth-child(4n+2) { background: #d6f5ff; }
+html:root[data-theme='neo'] .tile:nth-child(4n+3) { background: #d9f8c4; }
+html:root[data-theme='neo'] .tile:nth-child(4n) { background: #e9deff; }
+html:root[data-theme='neo'] .today { border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+html:root[data-theme='neo'] .daily { background: repeating-linear-gradient(135deg, #ffd23f 0 14px, #111 14px 28px) top / 100% 9px no-repeat, var(--surface); padding-top: 22px; }
+
+/* background touch feedback, one effect per theme */
+.tap-fx { position: fixed; z-index: 69; width: 0; height: 0; pointer-events: none; }
+.tap-fx i { position: absolute; left: 0; top: 0; display: block; box-sizing: border-box; font-style: normal; opacity: 0; }
+.tap-fx svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @media (prefers-reduced-motion: reduce) { #amb *, .amb-pop { animation: none !important; } .amb-pop { display: none; } }
+
+/* Question map (Settings > Practice): a mark per question, styled for each theme.
+   Marrow's own dots follow the same switch. */
+html:root[data-qdots]:not([data-theme^='marrow']) .qtop.practice .qprog { display: none; }
+html:root[data-qdots]:not([data-theme^='marrow']) .qtop.practice .qdots { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; padding: 10px 14px 8px; max-height: 82px; overflow-y: auto; scrollbar-width: none; --dot: var(--m-new); --dot-ring: var(--sea); }
+html:root[data-qdots]:not([data-theme^='marrow']) .qtop.practice .qdots.many { gap: 8px; }
+html:root[data-qdots]:not([data-theme^='marrow']) .qtop.practice .qdots i { width: 11px; height: 11px; background: var(--dot); }
+html:root[data-qdots]:not([data-theme^='marrow']) .qtop.practice .qdots.many i { width: 8px; height: 8px; }
+html:root[data-qdots]:not([data-theme^='marrow']) .qtop.practice .qdots i.ok { background: var(--good); }
+html:root[data-qdots]:not([data-theme^='marrow']) .qtop.practice .qdots i.no { background: var(--bad); }
+html:root[data-qdots]:not([data-theme^='marrow']) .qtop.practice .qdots i.cur { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--dot-ring); }
+html:root[data-qdots]:is([data-theme='paper']) .qtop.practice .qdots i { width: 12px; height: 12px; border: 1.5px solid var(--ink); background: transparent; }
+html:root[data-qdots]:is([data-theme='paper']) .qtop.practice .qdots i.ok { background: var(--good); border-color: var(--good); }
+html:root[data-qdots]:is([data-theme='paper']) .qtop.practice .qdots i.no { background: var(--bad); border-color: var(--bad); }
+html:root[data-qdots]:is([data-theme='eosin']) .qtop.practice .qdots i { width: 13px; height: 13px; background: radial-gradient(circle at 60% 40%, var(--sea) 0 2.5px, var(--dot) 3px); }
+html:root[data-qdots]:is([data-theme='eosin']) .qtop.practice .qdots i.ok { background: radial-gradient(circle at 60% 40%, rgba(0,0,0,.35) 0 2.5px, var(--good) 3px); }
+html:root[data-qdots]:is([data-theme='eosin']) .qtop.practice .qdots i.no { background: radial-gradient(circle at 60% 40%, rgba(0,0,0,.35) 0 2.5px, var(--bad) 3px); }
+html:root[data-qdots]:is([data-theme='methylene']) .qtop.practice .qdots i { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sea) 45%, transparent); }
+html:root[data-qdots]:is([data-theme='methylene']) .qtop.practice .qdots i.cur { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sea); }
+html:root[data-qdots]:is([data-theme='iodine']) .qtop.practice .qdots i { border-radius: 3px; }
+html:root[data-qdots]:is([data-theme='mint']) .qtop.practice .qdots i { width: 18px; height: 9px; border-radius: 99px; }
+html:root[data-qdots]:is([data-theme='gram']) .qtop.practice .qdots i { width: 8px; height: 17px; border-radius: 99px; transform: rotate(28deg); }
+html:root[data-qdots]:is([data-theme='haem']) .qtop.practice .qdots i { width: 13px; height: 13px; background: radial-gradient(circle, color-mix(in srgb, var(--dot) 55%, var(--bg)) 0 25%, var(--dot) 55%); }
+html:root[data-qdots]:is([data-theme='haem']) .qtop.practice .qdots i.ok { background: radial-gradient(circle, color-mix(in srgb, var(--good) 55%, var(--bg)) 0 25%, var(--good) 55%); }
+html:root[data-qdots]:is([data-theme='haem']) .qtop.practice .qdots i.no { background: radial-gradient(circle, color-mix(in srgb, var(--bad) 55%, var(--bg)) 0 25%, var(--bad) 55%); }
+html:root[data-qdots]:is([data-theme='monitor']) .qtop.practice .qdots i { width: 5px; height: 16px; border-radius: 1px; }
+html:root[data-qdots]:is([data-theme='monitor']) .qtop.practice .qdots i.ok { box-shadow: 0 0 8px var(--good); }
+html:root[data-qdots]:is([data-theme='monitor']) .qtop.practice .qdots i.no { box-shadow: 0 0 8px var(--bad); }
+html:root[data-qdots]:is([data-theme='monitor']) .qtop.practice .qdots i.cur { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--sea); }
+html:root[data-qdots]:is([data-theme='oled']) .qtop.practice .qdots i { width: 9px; height: 9px; }
+html:root[data-qdots]:is([data-theme='glass'], [data-theme='glassdark']) .qtop.practice .qdots i { width: 13px; height: 13px; background-image: radial-gradient(circle at 32% 28%, rgba(255,255,255,.85), rgba(255,255,255,0) 55%); }
+html:root[data-qdots]:is([data-theme='aurora']) .qtop.practice .qdots i.ok { box-shadow: 0 0 9px 1px var(--good); }
+html:root[data-qdots]:is([data-theme='aurora']) .qtop.practice .qdots i.no { box-shadow: 0 0 9px 1px var(--bad); }
+html:root[data-qdots]:is([data-theme='aurora']) .qtop.practice .qdots i.cur { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sea), 0 0 12px 3px var(--sea); }
+html:root[data-qdots]:is([data-theme='synthwave']) .qtop.practice .qdots i { width: 10px; height: 10px; border-radius: 2px; transform: rotate(45deg); }
+html:root[data-qdots]:is([data-theme='synthwave']) .qtop.practice .qdots { gap: 13px; }
+html:root[data-qdots]:is([data-theme='synthwave']) .qtop.practice .qdots i.ok { box-shadow: 0 0 9px var(--good); }
+html:root[data-qdots]:is([data-theme='synthwave']) .qtop.practice .qdots i.no { box-shadow: 0 0 9px var(--bad); }
+html:root[data-qdots]:is([data-theme='synthwave']) .qtop.practice .qdots i.cur { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sea), 0 0 10px 3px var(--sea); }
+html:root[data-qdots]:is([data-theme='neo']) .qtop.practice .qdots i { width: 14px; height: 14px; border-radius: 3px; border: 2px solid var(--ink); background: #fff; }
+html:root[data-qdots]:is([data-theme='neo']) .qtop.practice .qdots i.ok { background: var(--good); }
+html:root[data-qdots]:is([data-theme='neo']) .qtop.practice .qdots i.no { background: var(--bad); }
+html:root[data-qdots]:is([data-theme='neo']) .qtop.practice .qdots i.cur { box-shadow: 3px 3px 0 var(--ink); transform: translate(-1.5px, -1.5px); background-color: var(--amber); }
+html:root[data-qdots]:is([data-theme='neo']) .qtop.practice .qdots i.cur.ok { background: var(--good); }
+html:root[data-qdots]:is([data-theme='neo']) .qtop.practice .qdots i.cur.no { background: var(--bad); }
+html:root[data-qdots]:is([data-theme='pixel'], [data-theme='pixeldark']) .qtop.practice .qdots i { width: 14px; height: 14px; border-radius: 0; clip-path: var(--px-cookie); }
+html:root[data-qdots]:is([data-theme='pixel'], [data-theme='pixeldark']) .qtop.practice .qdots i.cur { box-shadow: none; transform: scale(1.5); }
+html:root[data-qdots]:is([data-theme='pixel'], [data-theme='pixeldark']) .qtop.practice .qdots i.cur:not(.ok):not(.no) { background: var(--sea); }
+html:root[data-qdots]:is([data-theme='sakura']) .qtop.practice .qdots i { width: 12px; height: 12px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); }
+html:root[data-qdots]:is([data-theme='seachart']) .qtop.practice .qdots i { width: 14px; height: 14px; border: 1.5px dashed #9a7b45; background: transparent; }
+html:root[data-qdots]:is([data-theme='seachart']) .qtop.practice .qdots i.ok { border: 1.5px dashed #fbf4e1; background: var(--good); box-shadow: 0 0 0 1.5px var(--good); }
+html:root[data-qdots]:is([data-theme='seachart']) .qtop.practice .qdots i.no { border: 1.5px dashed #fbf4e1; background: var(--bad); box-shadow: 0 0 0 1.5px var(--bad); }
+html:root[data-qdots]:is([data-theme='seachart']) .qtop.practice .qdots i.cur { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sea); }
+html:root[data-qdots]:is([data-theme='lantern']) .qtop.practice .qdots i { width: 10px; height: 14px; border-radius: 45% 45% 30% 30%; }
+html:root[data-qdots]:is([data-theme='lantern']) .qtop.practice .qdots i.ok { box-shadow: 0 0 10px 1px var(--good); }
+html:root[data-qdots]:is([data-theme='lantern']) .qtop.practice .qdots i.no { box-shadow: 0 0 10px 1px var(--bad); }
+html:root[data-qdots]:is([data-theme='lantern']) .qtop.practice .qdots i.cur { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sea), 0 0 12px 3px var(--sea); }
+html:root[data-qdots]:is([data-theme='oled']) .qtop.practice .qdots { --dot: #34343d; }
+html:root[data-qdots]:is([data-theme='haem']) .qtop.practice .qdots { --dot: #6a343b; }
+html:root[data-qdots]:not([data-theme^='marrow']) .qtop.practice .qdots.many i { zoom: .75; width: 11px; height: 11px; }
+html:root[data-qdots]:is([data-theme='mint']) .qtop.practice .qdots.many i { width: 18px; height: 9px; }
+html:root[data-qdots]:is([data-theme='gram']) .qtop.practice .qdots.many i { width: 8px; height: 17px; }
+html:root[data-qdots]:is([data-theme='monitor']) .qtop.practice .qdots.many i { width: 5px; height: 16px; }
 </style>
 <div id="app"></div>
 <script>
@@ -4428,6 +4516,7 @@ const DEFAULT_SETTINGS = {
   dailyReminder: false, // show the MCQ of the day as a phone notification
   dailyReminderTime: '08:00',
   confidence: false, // ask how sure I am before showing the answer (practice)
+  qdots: false, // right/wrong mark per question while practising, in every theme
   examDate: '', // YYYY-MM-DD of the target exam
   examName: '',
   mixWeights: {}, // { neetpg: { subject: weight }, inicet: { ... } } overrides for the weightage mix
@@ -5162,6 +5251,14 @@ async function scheduleDailyReminders({ ask = false } = {}) {
   }
 }
 
+function regradeDaily() {
+  const d = getDaily();
+  const q = d && S.qs.get(d.qid);
+  if (!q || d.sel == null) return;
+  d.ok = d.sel === q.ans;
+  persist(db.put('meta', { key: 'daily', value: d }));
+}
+
 function answerDaily(sel) {
   const d = getDaily();
   if (!d || d.sel != null) return d;
@@ -5227,7 +5324,7 @@ function makeBackupStream(onProgress) {
       if (!Array.isArray(v)) { total += 2000; continue; }
       for (let i = 0; i < v.length; i++) {
         const it = v[i];
-        total += 400 + (k === 'questions' ? 1200 : 0) + (it && it.img ? it.img.length : 0) + (it && it.expImg ? it.expImg.length : 0);
+        total += 400 + (k === 'questions' ? 1200 : 0) + (it && it.img ? it.img.length : 0) + (it && it.expImg ? it.expImg.length : 0) + (it && Array.isArray(it.imgs) ? it.imgs.reduce((a, u) => a + String(u).length, 0) : 0);
       }
     }
     let done = 0;
@@ -5323,6 +5420,7 @@ async function restoreBackup(data, mode = 'merge') {
   const nw = [];
   for (const n of data.notes || []) {
     if (!n?.id || typeof n.body !== 'string') continue;
+    if (n.imgs !== undefined) n.imgs = Array.isArray(n.imgs) ? n.imgs.filter((x) => typeof x === 'string' && x.startsWith('data:image/')).slice(0, 12) : [];
     const i = S.notes.findIndex((x) => x.id === n.id);
     if (i >= 0 && (S.notes[i].updated || 0) >= (n.updated || 0)) continue;
     if (i >= 0) S.notes[i] = n;
@@ -5467,7 +5565,7 @@ async function removeFont(id) {
   await saveSettings();
 }
 
-return { mkOf, mistakeEntries, dismissMistake, undoDismiss, weakTopics, addNote, updateNote, deleteNote, addFont, removeFont, DEFAULT_SETTINGS, S, loadAll, normalizeQuestion, saveSettings, setAiKey, setLastBackup, saveActiveSoon, flushActive, clearActive, addQuestions, saveQuestion, deleteQuestion, deleteBook, renameSubject, renameTopic, deleteWhere, renameBook, progressOf, recordAnswer, toggleBookmark, addSessionSummary, deleteSession, resetProgress, wipeAll, emptyGroup, addToGroup, groupStats, subjectList, bookList, allTags, today, streak, lastDays, counts, SOURCES, questionPool, dailyCandidates, getDaily, answerDaily, scheduleDailyReminders, makeBackup, makeBackupParts, makeBackupStream, restoreBackup, setWhy, REASONS, mixPlan, mixWeights, MIX_NAMES };
+return { mkOf, mistakeEntries, dismissMistake, undoDismiss, weakTopics, addNote, updateNote, deleteNote, addFont, removeFont, DEFAULT_SETTINGS, S, loadAll, normalizeQuestion, saveSettings, setAiKey, setLastBackup, saveActiveSoon, flushActive, clearActive, addQuestions, saveQuestion, deleteQuestion, deleteBook, renameSubject, renameTopic, deleteWhere, renameBook, progressOf, recordAnswer, toggleBookmark, addSessionSummary, deleteSession, resetProgress, wipeAll, emptyGroup, addToGroup, groupStats, subjectList, bookList, allTags, today, streak, lastDays, counts, SOURCES, questionPool, dailyCandidates, getDaily, answerDaily, regradeDaily, scheduleDailyReminders, makeBackup, makeBackupParts, makeBackupStream, restoreBackup, setWhy, REASONS, mixPlan, mixWeights, MIX_NAMES };
 });
 
 __def('session', function (__req) {
@@ -5865,6 +5963,7 @@ function applyPrefs() {
   const prevTheme = root.dataset.theme || '';
   if (THEME_IDS.includes(t)) root.dataset.theme = t;
   else delete root.dataset.theme; // 'system' follows the phone's light or dark setting
+  root.toggleAttribute('data-qdots', !!S.settings.qdots);
   applyGlass();
   if (applyPrefs.seen && prevTheme !== (root.dataset.theme || '')) {
     root.classList.add('theme-fade');
@@ -6074,11 +6173,68 @@ function nextReviewText(p) {
   return `Review in ${plural(days, 'day')}`;
 }
 
+// ---------- note pictures ----------
+const NOTE_MAX_IMGS = 12;
+// Pictures on a note: shown as small tiles that open in the zoomable viewer when tapped.
+function noteImgsHtml(n, big) {
+  const a = Array.isArray(n && n.imgs) ? n.imgs.filter((x) => typeof x === 'string' && x.startsWith('data:image/')) : [];
+  if (!a.length) return '';
+  return `<div class="nt-imgs${big ? ' big' : ''}">${a.map((u, i) => `<img class="qimg" src="${esc(u)}" alt="Note picture ${i + 1} of ${a.length}" loading="lazy">`).join('')}</div>`;
+}
+// Resize one image file or blob to a compressed JPEG data URL.
+function fileToDataUrl(file, maxSide = 1400, quality = 0.82) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * k));
+      const h = Math.max(1, Math.round(img.naturalHeight * k));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, w, h);
+      g.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+    img.src = url;
+  });
+}
+// Choose one or more pictures (or take a photo on a phone). Resolves to an array of data URLs.
+function pickImages({ capture = false } = {}) {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    if (capture) input.setAttribute('capture', 'environment');
+    else input.multiple = true;
+    input.style.display = 'none';
+    document.body.appendChild(input);
+    let done = false;
+    const finish = (v) => { if (done) return; done = true; input.remove(); resolve(v); };
+    input.addEventListener('change', async () => {
+      const files = [...(input.files || [])];
+      const out = [];
+      for (const f of files) {
+        const u = await fileToDataUrl(f);
+        if (u) out.push(u); else toast('One file could not be read as an image.');
+      }
+      finish(out);
+    });
+    input.addEventListener('cancel', () => finish([]));
+    input.click();
+  });
+}
+
 // ---------- notes: write, edit and save from AI ----------
-function noteSheet({ id = '', qid = '', subject = '', topic = '', title = '', body = '', src = 'me', onSaved, onDeleted } = {}) {
+function noteSheet({ id = '', qid = '', subject = '', topic = '', title = '', body = '', src = 'me', imgs = [], onSaved, onDeleted } = {}) {
   const existing = id ? S.notes.find((n) => n.id === id) : null;
   if (id && !existing) return null;
   if (existing) ({ qid, subject, topic, title, body, src } = existing);
+  const pics = (existing ? existing.imgs : imgs) ? [...(existing ? existing.imgs : imgs)] : [];
   const q = qid ? S.qs.get(qid) : null;
   const subjects = [...new Set([...S.qs.values()].map((x) => x.subject))].sort();
   const topicsOf = (sj) => [...new Set([...S.qs.values()].filter((x) => !sj || x.subject === sj).map((x) => x.topic))].sort();
@@ -6095,6 +6251,10 @@ function noteSheet({ id = '', qid = '', subject = '', topic = '', title = '', bo
        </div>
        <div class="field"><label for="nt-body">Note</label><textarea id="nt-body" class="textarea" rows="10" style="min-height:200px" placeholder="Write or paste your note">${esc(body)}</textarea>
          <span class="help">Tip: **bold**, lines starting with - make a list.</span></div>
+       <div class="field"><span class="label">Pictures</span>
+         <div class="nt-imgs" id="nt-pics" style="margin-top:0;margin-bottom:8px"></div>
+         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn secondary sm" type="button" data-addpic>${icon('upload', 16)} Add pictures</button><button class="btn secondary sm" type="button" data-cam>${icon('plus', 16)} Take photo</button></div>
+         <span class="help" id="nt-pic-help">You can also paste a picture into the note box.</span></div>
      </div>
      <p class="small" id="nt-err" role="alert" style="color:var(--bad);margin:8px 0 0" hidden></p>
      <div class="sheet-actions">${existing ? '<button class="btn outline-danger fixed" data-del type="button" aria-label="Delete note">' + icon('trash', 18) + '</button>' : ''}<button class="btn ghost" data-close type="button">Cancel</button><button class="btn primary" data-save type="button">Save</button></div>`,
@@ -6103,21 +6263,47 @@ function noteSheet({ id = '', qid = '', subject = '', topic = '', title = '', bo
       onMount(api) {
         const root = api.el;
         const $ = (s) => root.querySelector(s);
+        const drawPics = () => {
+          $('#nt-pics').innerHTML = pics.map((u, i) => `<div class="nt-ed"><img src="${esc(u)}" alt="Picture ${i + 1}"><button type="button" data-rmpic="${i}" aria-label="Remove picture ${i + 1}">${icon('x', 14)}</button></div>`).join('');
+          $('#nt-pic-help').textContent = pics.length ? `${pics.length} of ${NOTE_MAX_IMGS} pictures. Tap the red x to remove one.` : 'You can also paste a picture into the note box.';
+        };
+        const addPics = (list) => {
+          for (const u of list) {
+            if (pics.length >= NOTE_MAX_IMGS) { toast(`A note can hold up to ${NOTE_MAX_IMGS} pictures.`); break; }
+            pics.push(u);
+          }
+          drawPics();
+        };
+        drawPics();
+        $('[data-addpic]').onclick = async () => addPics(await pickImages());
+        $('[data-cam]').onclick = async () => addPics(await pickImages({ capture: true }));
+        $('#nt-pics').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-rmpic]');
+          if (b) { pics.splice(Number(b.dataset.rmpic), 1); drawPics(); }
+        });
+        $('#nt-body').addEventListener('paste', async (e) => {
+          const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
+          if (!files.length) return;
+          e.preventDefault();
+          const out = [];
+          for (const f of files) { const u = await fileToDataUrl(f); if (u) out.push(u); }
+          addPics(out);
+        });
         $('#nt-subj').addEventListener('input', () => {
           const sj = $('#nt-subj').value.trim();
           $('#nt-topic-l').innerHTML = opts(topicsOf(subjects.includes(sj) ? sj : ''));
         });
         $('[data-save]').onclick = () => {
           const text = $('#nt-body').value.trim();
-          if (!text) {
+          if (!text && !pics.length) {
             const err = $('#nt-err');
-            err.textContent = 'Write something in the note first.';
+            err.textContent = 'Write something or add a picture first.';
             err.hidden = false;
             return;
           }
           let t = $('#nt-title').value.trim();
-          if (!t) t = text.split('\n')[0].replace(/[*_#-]/g, '').trim().slice(0, 60) || 'Untitled note';
-          const patch = { title: t, subject: $('#nt-subj').value.trim(), topic: $('#nt-topic').value.trim(), body: text, qid, src };
+          if (!t) t = text.split('\n')[0].replace(/[*_#-]/g, '').trim().slice(0, 60) || (pics.length ? 'Picture note' : 'Untitled note');
+          const patch = { title: t, subject: $('#nt-subj').value.trim(), topic: $('#nt-topic').value.trim(), body: text, imgs: pics.slice(), qid, src };
           const note = existing ? updateNote(existing.id, patch) : addNote(patch);
           api.close();
           toast('Note saved', { ms: 1800 });
@@ -6775,12 +6961,12 @@ function editorSheet(qid, { subject = '', topic = '', book = '', onSaved, onDele
   });
 }
 
-return { navigate, enc, mbar, mbarLegend, accuracy, accText, startSession, nextReviewText, questionSheet, editorSheet, pickImage, aiSheet, noteSheet, saveAiNote };
+return { navigate, enc, mbar, mbarLegend, accuracy, accText, startSession, nextReviewText, questionSheet, editorSheet, pickImage, aiSheet, noteSheet, saveAiNote, noteImgsHtml };
 });
 
 __def('home', function (__req) {
 'use strict';
-const { S, counts, today, streak, subjectList, clearActive, addQuestions, getDaily, answerDaily, toggleBookmark, progressOf, lastDays, saveSettings } = __req('store');
+const { S, counts, today, streak, subjectList, clearActive, addQuestions, getDaily, answerDaily, regradeDaily, toggleBookmark, progressOf, lastDays, saveSettings } = __req('store');
 const { esc, rich, icon, greeting, plural, pct, confirmSheet, toast, letter, DAY_MS, haptic } = __req('util');
 const { navigate, startSession, mbar, enc, editorSheet, aiSheet } = __req('common');
 const { aiEnabled } = __req('ai');
@@ -6881,8 +7067,9 @@ function dailyHtml() {
               <div class="head">${icon(d.ok ? 'check' : 'x', 20)}${d.ok ? 'Correct' : `The answer is ${letter(q.ans)}.`}</div>
               <div class="read">${q.exp ? rich(q.exp) : '<span class="none">No explanation saved for this question.</span>'}</div>
               ${q.expImg ? `<img class="qimg expimg" src="${esc(q.expImg)}" alt="Figure for the explanation" loading="lazy" style="margin-top:10px">` : ''}
+              <div style="margin-top:10px"><button class="btn secondary sm" data-go="#/topic/${enc(q.subject)}/${enc(q.topic)}" style="min-height:32px;padding:0 10px;font-size:13px">Go to module ${icon('right', 14)}</button></div>
               <div class="row between wrap" style="margin-top:12px"><span class="tiny muted">Come back tomorrow for a new one.</span>
-              <span class="row" style="gap:4px">${aiEnabled() ? `<button class="btn ghost sm" data-act="daily-ai" style="min-height:34px;padding:0 8px">${icon('sparkle', 16)} Ask AI</button>` : ''}<button class="btn ghost sm" data-act="daily-bm" style="min-height:34px;padding:0 8px">${icon('bookmark', 16)} ${p.bm ? 'Bookmarked' : 'Bookmark'}</button></span></div></div>`
+              <span class="row" style="gap:4px">${aiEnabled() ? `<button class="btn ghost sm" data-act="daily-ai" style="min-height:34px;padding:0 8px">${icon('sparkle', 16)} Ask AI</button>` : ''}<button class="btn ghost sm" data-act="daily-edit" style="min-height:34px;padding:0 8px">${icon('edit', 16)} Edit</button><button class="btn ghost sm" data-act="daily-bm" style="min-height:34px;padding:0 8px">${icon('bookmark', 16)} ${p.bm ? 'Bookmarked' : 'Bookmark'}</button></span></div></div>`
           : ''
       }
     </section>`;
@@ -7047,6 +7234,15 @@ function homeView(el) {
       const dd = getDaily();
       aiSheet(dd.qid, { sel: dd.sel });
     }
+    else if (act === 'daily-edit') {
+      const dd = getDaily();
+      editorSheet(dd.qid, {
+        onSaved: (rec) => {
+          if (rec) regradeDaily();
+          el.querySelector('#daily-slot').innerHTML = dailyHtml();
+        },
+      });
+    }
     else if (act === 'daily-bm') {
       toggleBookmark(getDaily().qid);
       el.querySelector('#daily-slot').innerHTML = dailyHtml();
@@ -7083,7 +7279,7 @@ __def('subjects', function (__req) {
 const { S, subjectList, progressOf, renameSubject, renameTopic, deleteWhere, mistakeEntries, REASONS, updateNote, emptyGroup, addToGroup, saveSettings } = __req('store');
 const { stateOf, STATE_LABEL } = __req('srs');
 const { esc, icon, subjectIcon, plural, pct, openSheet, confirmSheet, toast } = __req('util');
-const { navigate, startSession, mbar, mbarLegend, enc, accText, editorSheet, questionSheet, noteSheet } = __req('common');
+const { navigate, startSession, mbar, mbarLegend, enc, accText, editorSheet, questionSheet, noteSheet, noteImgsHtml } = __req('common');
 const { rich } = __req('util');
 const { back } = __req('router');
 
@@ -7457,7 +7653,7 @@ function topicView(el, params, subjectEnc, topicEnc) {
     pf.lastChild.textContent = ' Practise these ' + shown.length;
     const tn = S.notes.filter((n) => n.subject === subject && n.topic === topic);
     el.querySelector('#tnotes').innerHTML = `<div class="section-title row between">Notes on this topic <button class="btn secondary sm" data-act="add-note" type="button">${icon('plus', 16)} Add note</button></div>${
-      tn.length ? `<div class="stack">${tn.map((n) => `<article class="note"><div class="row" style="align-items:flex-start"><div class="grow"><div class="nt-title">${esc(n.title)}</div><div class="tiny muted">${n.src === 'ai' ? 'From AI' : 'My note'}${n.qid && S.qs.has(n.qid) ? ' \u00b7 linked to a question' : ''}</div></div><button class="btn secondary sm" type="button" data-nedit="${esc(n.id)}">${icon('edit', 15)} Edit</button></div><div class="read ai-read nt-body" style="margin-top:8px">${rich(n.body)}</div></article>`).join('')}</div>` : '<p class="small muted" style="margin:0 2px">No notes yet. Save an AI answer from any question, or tap Add note.</p>'}`;
+      tn.length ? `<div class="stack">${tn.map((n) => `<article class="note"><div class="row" style="align-items:flex-start"><div class="grow"><div class="nt-title">${esc(n.title)}</div><div class="tiny muted">${n.src === 'ai' ? 'From AI' : 'My note'}${n.qid && S.qs.has(n.qid) ? ' \u00b7 linked to a question' : ''}</div></div><button class="btn secondary sm" type="button" data-nedit="${esc(n.id)}">${icon('edit', 15)} Edit</button></div><div class="read ai-read nt-body" style="margin-top:8px">${rich(n.body)}</div>${noteImgsHtml(n, true)}</article>`).join('')}</div>` : '<p class="small muted" style="margin:0 2px">No notes yet. Save an AI answer from any question, or tap Add note.</p>'}`;
     el.querySelector('#qlist').innerHTML = shown.length ? shown.map(row).join('') : `<div class="empty" style="padding:24px"><p style="margin:0">No question matches that search.</p></div>`;
     el.querySelector('#qcount').textContent = needle ? `${shown.length} of ${list.length}` : String(list.length);
   };
@@ -7975,7 +8171,7 @@ __def('quiz', function (__req) {
 const { S, recordAnswer, toggleBookmark, progressOf, flushActive, saveActiveSoon, saveQuestion, setWhy, REASONS } = __req('store');
 const { finishSession, sessionProgress, marksOf, fmtMarks } = __req('session');
 const { esc, rich, icon, letter, openSheet, toast, haptic, fmtDuration, plural, confirmSheet } = __req('util');
-const { navigate, editorSheet, nextReviewText, pickImage, aiSheet, noteSheet } = __req('common');
+const { navigate, editorSheet, nextReviewText, pickImage, aiSheet, noteSheet, noteImgsHtml } = __req('common');
 const { aiEnabled } = __req('ai');
 const { returnTo } = __req('router');
 
@@ -8021,7 +8217,7 @@ function quizView(el) {
     const cards = saved.map((n) => `<article class="note"><div class="row" style="align-items:flex-start;gap:8px"><div class="grow"><div class="nt-title">${esc(n.title || 'Untitled note')}</div>
           <div class="tiny muted">${n.src === 'ai' ? 'From AI' : 'My note'}${n.pin ? ' · pinned' : ''}</div></div>
           <button class="btn secondary sm" type="button" data-nedit="${esc(n.id)}">${icon('edit', 15)} Edit</button></div>
-          <div class="read ai-read nt-body">${rich(n.body)}</div></article>`).join('');
+          <div class="read ai-read nt-body">${rich(n.body)}</div>${noteImgsHtml(n, true)}</article>`).join('');
     return `<div style="margin-top:12px">
         <button class="btn secondary block" type="button" data-act="qnotes" aria-expanded="${open}" aria-controls="q-notes">${icon('note', 18)} <span class="qn-label">${open ? 'Hide notes' : 'Notes'} (${saved.length})</span></button>
         <div id="q-notes" data-count="${saved.length}" ${open ? '' : 'hidden'} style="margin-top:10px">
@@ -8197,7 +8393,7 @@ function quizView(el) {
     const bm = prog.bm;
     el.innerHTML = `
       <div class="quiz">
-        <div class="qtop">
+        <div class="qtop ${exam ? '' : 'practice'}">
           <div class="row">
             <button class="icon-btn" data-act="close" aria-label="Pause or end session">${icon('x', 22)}</button>
             <div class="grow row" style="justify-content:center;gap:10px"><span class="qcount" aria-live="polite">${s.idx + 1} of ${total}</span>${timerHtml()}${qTimerHtml()}</div>
@@ -8228,6 +8424,10 @@ function quizView(el) {
         </div>
         <div class="qbar">${bar}</div>
       </div>`;
+    // Long sessions: keep the current question's mark in view.
+    const map = el.querySelector('.qdots');
+    const here = map?.querySelector('.cur');
+    if (here && map.scrollHeight > map.clientHeight) map.scrollTop += here.getBoundingClientRect().top - map.getBoundingClientRect().top - map.clientHeight / 2;
   }
 
   // ---------- actions ----------
@@ -9208,7 +9408,7 @@ function statsView(el) {
           const n = d[key];
           const h = n ? Math.max(4, (n / mx) * 100) : 0;
           const okH = n ? (d[keyOk] / n) * 100 : 0;
-          return `<div class="col tap ${i === days.length - 1 ? 'is-today' : ''}" role="button" tabindex="0" data-day="${i}" aria-label="${esc(d.date)}, show details"><span class="val">${n || ''}</span><div class="stack-bar" style="height:${h}%" title="${esc(d.date)}: ${d[keyOk]} of ${n} correct">${n ? `<i class="bad" style="height:${100 - okH}%"></i><i class="ok" style="height:${okH}%"></i>` : ''}</div><span class="lbl">${esc(dayLabel(d))}</span></div>`;
+          return `<div class="col tap ${i === days.length - 1 ? 'is-today' : ''}" role="button" tabindex="0" data-day="${i}" data-kind="${key}" aria-label="${esc(d.date)}, show details"><span class="val">${n || ''}</span><div class="stack-bar" style="height:${h}%" title="${esc(d.date)}: ${d[keyOk]} of ${n} correct">${n ? `<i class="bad" style="height:${100 - okH}%"></i><i class="ok" style="height:${okH}%"></i>` : ''}</div><span class="lbl">${esc(dayLabel(d))}</span></div>`;
         })
         .join('')}</div>
       <p class="small muted" style="margin:0">${tot ? `${plural(tot, 'question')} in 14 days, ${pct(totOk, tot)}% right. ${blurb}` : blurb}</p>
@@ -9284,21 +9484,27 @@ function statsView(el) {
         note('Tap a stage next to the mastery ring to see which subjects it comes from.'));
   }
 
-  function showDay(i) {
+  // kind: 'nw' or 'rv' when tapped on that chart; empty on the combined chart, which shows the two side by side.
+  function showDay(i, kind) {
     const d = days[i];
     if (!d) return;
-    let body;
-    if (!d.att) body = `<div class="pv-center">${donut([], `<b class="num">0</b><small>answered</small>`, 140)}</div>` + note('No questions answered this day.');
-    else {
-      const acc = pct(d.cor, d.att);
-      body = `<div class="pv-center">${donut([[(d.cor / d.att) * 100, 'var(--good)'], [((d.att - d.cor) / d.att) * 100, 'var(--bad)']], `<b class="num">${acc}%</b><small>accuracy</small>`, 140)}</div>` +
-        stats(stat('Answered', d.att), stat('Right', d.cor, 'good'), stat('Wrong', d.att - d.cor, 'bad'));
-      if (d.nw) body += barRow('New questions', `${d.nw}, ${accOf(d.nw, d.nwc)} right`, pct(d.nwc, d.nw), 'var(--good)');
-      if (d.rv) body += barRow('Reviewed', `${d.rv}, ${accOf(d.rv, d.rvc)} right`, pct(d.rvc, d.rv), 'var(--good)');
-      if (d.ms) body += row('Time practising', esc(fmtDuration2(d.ms)));
-      if (d.att > d.nw + d.rv) body += `<p class="tiny muted" style="margin:10px 0 0">Some answers from this day were saved before new and reviewed were counted separately.</p>`;
+    const ring = (n, ok, label, size) => donut(n ? [[(ok / n) * 100, 'var(--good)'], [((n - ok) / n) * 100, 'var(--bad)']] : [], `<b class="num">${accOf(n, ok)}</b><small>${label}</small>`, size);
+    const figures = (n, ok) => stats(stat('Answered', n), stat('Right', ok, 'good'), stat('Wrong', n - ok, 'bad'));
+    const unsplitNote = d.att > d.nw + d.rv ? `<p class="tiny muted" style="margin:10px 0 0">Some answers from this day were saved before new and reviewed were counted separately, so they are not included here.</p>` : '';
+    let title = esc(dayName(d)), body;
+    if (kind) {
+      const rv = kind === 'rv', n = rv ? d.rv : d.nw, ok = rv ? d.rvc : d.nwc;
+      title += rv ? ': reviewed' : ': new';
+      body = `<div class="pv-center">${ring(n, ok, rv ? 'on reviewed' : 'on new', 140)}</div>` +
+        (n ? figures(n, ok) : note(rv ? 'No previously attempted questions answered this day.' : 'No new questions answered this day.'));
+    } else {
+      const one = (n, ok, name) => `<div style="text-align:center">${ring(n, ok, 'accuracy', 124)}<div class="small" style="margin-top:8px;font-weight:700">${name}</div><div class="tiny muted">${n ? `${ok} of ${n} right` : 'None answered'}</div></div>`;
+      body = d.att
+        ? `<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:20px">${one(d.rv, d.rvc, 'Previously attempted')}${one(d.nw, d.nwc, 'New')}</div>`
+        : note('No questions answered this day.');
     }
-    showSheet(esc(dayName(d)), i === days.length - 1 ? 'Today so far.' : '', body);
+    if (d.ms && !kind) body += row('Time practising', esc(fmtDuration2(d.ms)));
+    showSheet(title, i === days.length - 1 ? 'Today so far.' : '', body + unsplitNote);
   }
 
   function showKpi(k) {
@@ -9429,7 +9635,7 @@ function statsView(el) {
     const kpi = e.target.closest('[data-kpi]');
     if (kpi) return showKpi(kpi.dataset.kpi);
     const col = e.target.closest('[data-day]');
-    if (col) return showDay(+col.dataset.day);
+    if (col) return showDay(+col.dataset.day, col.dataset.kind);
     const ms = e.target.closest('[data-mstate]');
     if (ms) return showMastery(ms.dataset.mstate);
     if (e.target.closest('[data-mastery]')) return showMastery();
@@ -9608,6 +9814,7 @@ function settingsView(el) {
           <div class="card flush">
             ${sw('instant', 'Show the answer straight away', 'Off lets you change your mind and tap Check answer.')}
             ${sw('shuffleOptions', 'Shuffle the options', 'Stops you learning answers by position.')}
+            ${sw('qdots', 'Show right and wrong dots', 'Practice only. A mark for each question in place of the progress line: green for right, red for wrong.')}
             ${sw('haptics', 'Vibrate on answers', 'Works on phones that allow it.')}
             ${sw('confidence', 'Ask how sure I am', 'Practice only. Before the answer shows, rate Sure, Unsure or Guess. Lucky guesses and confident mistakes are saved so you can practise them.')}
             <div class="setting" style="display:block"><div class="t" style="font-weight:600">Reading size</div><div class="small muted" style="margin:2px 0 10px">Sets the size of questions, options, explanations and AI answers.</div>${seg('textSize', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Huge']], s.textSize)}
@@ -10072,6 +10279,7 @@ function settingsView(el) {
     if (t.dataset.sw) {
       s[t.dataset.sw] = t.checked;
       await saveSettings();
+      applyPrefs();
       if (t.dataset.sw === 'dailyReminder') {
         const r = await scheduleDailyReminders({ ask: true });
         if (t.checked && !r.ok) {
@@ -10140,7 +10348,7 @@ function settingsView(el) {
       } catch (err) {
         let saved = '?';
         try { saved = (await __req('db').db.getAll('questions')).length; } catch { /* storage still failing */ }
-        toast(`${String((err && err.message) || err || 'Could not restore this file.')} [v6, ${err?.name || 'error'}, file ${mb} MB, ${saved} questions saved] Close the app fully, reopen it and restore the same file again.`, { ms: 60000 });
+        toast(`${String((err && err.message) || err || 'Could not restore this file.')} [v12, ${err?.name || 'error'}, file ${mb} MB, ${saved} questions saved] Close the app fully, reopen it and restore the same file again.`, { ms: 60000 });
       }
       try { t.value = ''; } catch { /* ignore */ }
     }
@@ -10565,7 +10773,7 @@ __def('notes', function (__req) {
 // Notes: AI answers I saved and notes I wrote, grouped by subject and topic, all editable.
 const { S, updateNote, deleteNote } = __req('store');
 const { esc, rich, icon, plural, toast, confirmSheet, fmtDate, copyText } = __req('util');
-const { navigate, noteSheet, questionSheet } = __req('common');
+const { navigate, noteSheet, questionSheet, noteImgsHtml } = __req('common');
 
 let fSrc = 'all';
 let fText = '';
@@ -10633,6 +10841,7 @@ function notesView(el, params) {
         </div>
         <div class="read ai-read nt-body${long}" data-body>${rich(n.body)}</div>
         <button class="btn ghost sm nt-more" type="button" data-more hidden>Show more</button>
+        ${noteImgsHtml(n, false)}
         <div class="nt-acts">
           <button class="btn secondary sm" type="button" data-edit>${icon('edit', 15)} Edit</button>
           <button class="btn secondary sm" type="button" data-copy>${icon('copy', 15)} Copy</button>
@@ -10898,7 +11107,7 @@ async function boot() {
           const { files } = await fs.readdir({ path: '', directory: 'CACHE' });
           for (const f of files || []) {
             const name = typeof f === 'string' ? f : f.name;
-            if (/^qbank-.*\.(json|csv)$/i.test(name)) await fs.deleteFile({ path: name, directory: 'CACHE' }).catch(() => {});
+            if (/^qbank-.*\.(json|csv|png|jpe?g|webp|gif|svg)$/i.test(name)) await fs.deleteFile({ path: name, directory: 'CACHE' }).catch(() => {});
           }
         } catch { /* nothing to clean */ }
       })();
@@ -10919,7 +11128,7 @@ async function boot() {
 
 boot().catch((e) => {
   console.error(e);
-  app.innerHTML = `<div class="screen"><div class="card empty"><h2 class="h2">Could not start</h2><p>${esc(e.message || 'Unknown error')}</p><p class="small muted">Version 11</p>
+  app.innerHTML = `<div class="screen"><div class="card empty"><h2 class="h2">Could not start</h2><p>${esc(e.message || 'Unknown error')}</p><p class="small muted">Version 12</p>
     <button class="btn primary" id="boot-retry">Try again</button> <button class="btn secondary" id="boot-reset">Erase saved data</button></div></div>`;
   app.querySelector('#boot-retry').onclick = () => location.reload();
   let sure = false;
@@ -10996,7 +11205,7 @@ __req('app');
     const mid = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
 
     el.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.lb-x')) return;
+      if (e.target.closest('.lb-x, .lb-dl')) return;
       try { el.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1) {
@@ -11069,6 +11278,56 @@ __req('app');
     }, { passive: false });
   }
 
+  // Saves the picture shown in the viewer: a download on a computer, the share sheet on iPhone/iPad,
+  // and Android's share/save sheet in the app.
+  const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isNativeApp = () => !!window.Capacitor?.isNativePlatform?.();
+  const needsSheet = () => isNativeApp() || isApple();
+  async function saveImage(src, alt) {
+    const blob = await (await fetch(src)).blob();
+    const mime = blob.type || 'image/png';
+    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg' }[mime] || 'png';
+    const kind = /explanation/i.test(alt) ? 'explanation' : /note picture (\d+)/i.test(alt) ? 'note-' + /note picture (\d+)/i.exec(alt)[1] : 'question';
+    const d = new Date();
+    const p2 = (n) => String(n).padStart(2, '0');
+    const name = `qbank-${kind}-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.${ext}`;
+    if (isNativeApp()) {
+      const fs = window.__capPlugin('Filesystem');
+      const b64 = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result).split(',')[1] || '');
+        r.onerror = () => rej(r.error);
+        r.readAsDataURL(blob);
+      });
+      try { await fs.deleteFile({ path: name, directory: 'CACHE' }); } catch { /* not there */ }
+      await fs.writeFile({ path: name, data: b64, directory: 'CACHE' });
+      const { uri } = await fs.getUri({ path: name, directory: 'CACHE' });
+      try {
+        await window.__capPlugin('Share').share({ title: name, url: uri, dialogTitle: 'Save or send this picture' });
+      } catch (e) {
+        if (!/cancel/i.test(String((e && e.message) || e))) throw e;
+        return 'cancelled';
+      }
+      return 'saved';
+    }
+    if (isApple() && navigator.canShare) {
+      const file = new File([blob], name, { type: mime });
+      if (navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); } catch (e) { if (e?.name === 'AbortError') return 'cancelled'; throw e; }
+        return 'saved';
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return 'saved';
+  }
+
   document.addEventListener('click', (e) => {
     const img = e.target.closest && e.target.closest('img.qimg');
     if (!img || box) return;
@@ -11090,7 +11349,31 @@ __req('app');
     const hint = document.createElement('div');
     hint.className = 'lb-hint';
     hint.textContent = 'Pinch or double-tap to zoom, drag to move, tap outside to close';
-    box.append(big, x, hint);
+    const dl = document.createElement('button');
+    dl.className = 'lb-dl';
+    dl.type = 'button';
+    const dlLabel = needsSheet() ? 'Save or share' : 'Download';
+    dl.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg><span></span>';
+    dl.lastChild.textContent = dlLabel;
+    dl.setAttribute('aria-label', dlLabel + ' this picture');
+    dl.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      if (dl.disabled) return;
+      const src = big && big.src;
+      const label = dl.lastChild;
+      dl.disabled = true;
+      let msg = dlLabel;
+      try {
+        const r = await saveImage(src, big.alt || '');
+        msg = r === 'saved' ? (needsSheet() ? 'Done' : 'Saved') : dlLabel;
+      } catch (err) {
+        console.warn('Could not save the picture', err);
+        msg = 'Could not save';
+      }
+      label.textContent = msg;
+      setTimeout(() => { dl.disabled = false; label.textContent = dlLabel; }, msg === dlLabel ? 0 : 1800);
+    });
+    box.append(big, dl, x, hint);
     x.addEventListener('click', (ev) => { ev.stopPropagation(); close(); });
     document.body.appendChild(box);
     attachZoom(box, big);
@@ -11698,6 +11981,19 @@ __req('app');
       for (var m = 0; m < n(20); m++) add('star', 'left:' + rnd(2, 97).toFixed(1) + '%;top:' + rnd(2, 95).toFixed(1) + '%;width:3px;height:3px;background:' + (m % 3 ? '#b99cff' : '#ff9cc2') + ';' + timing(1.6, 4));
     },
 
+    synthwave: function () {
+      add('sw-floor', '', '<b class="sw-grid"></b><b class="sw-fade" style="display:block"></b>');
+    },
+
+    neo: function () {
+      function shape(d, fill, size) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" stroke="#111" stroke-width="3" stroke-linejoin="round"><path d="' + d + '" fill="#111" transform="translate(4 4)"/><path d="' + d + '" fill="' + fill + '"/></svg>'; }
+      var star = 'M22 2L27 15L41 12L32 23L41 34L27 30L22 43L17 30L3 34L12 23L3 12L17 15Z', ring = 'M22 4a18 18 0 1 0 .1 0ZM22 15a7 7 0 1 1-.1 0Z',
+        tri = 'M22 4L41 39H3Z', plus = 'M15 3H29V15H41V29H29V41H15V29H3V15H15Z', zig = 'M2 16L12 6L22 16L32 6L42 16V30L32 20L22 30L12 20L2 30Z', half = 'M3 30a19 19 0 0 1 38 0Z';
+      [[star, '#ff6fb5', 54, 82, 9], [ring, '#3d4dff', 46, -3, 24], [plus, '#22c55e', 34, 88, 41], [zig, '#ffd23f', 56, -2, 57], [tri, '#ff7a1a', 42, 84, 68], [half, '#a78bfa', 52, 4, 81], [star, '#22d3ee', 30, 46, 92]].forEach(function (p) {
+        add('neo-pop', 'left:' + p[3] + '%;top:' + p[4] + '%;' + timing(3.5, 6), shape(p[0], p[1], p[2]));
+      });
+    },
+
     aurora: function () {
       var cv = document.createElement('canvas');
       layer.appendChild(cv);
@@ -11769,30 +12065,151 @@ __req('app');
     if (SCENES[theme]) SCENES[theme]();
   }
 
-  /* a small themed splash where the background is tapped */
-  var POP = {
-    paper: ['#1f3a5f', '#b3261e', '#f2cf3d'], eosin: ['#e0527e', '#5a2d91', '#ea5a3d'], methylene: ['#0a58b5', '#3d86d8', '#08438c'],
-    iodine: ['#f2a900', '#a84300', '#d97800'], mint: ['#0b7a4b', '#8ccf5f', '#f4b400'], gram: ['#b99cff', '#ff9cc2', '#8d62e8'], aurora: ['#5ef0a0', '#6fd8ff', '#c3a8ff']
+  /* touching the background answers in the theme's own way; iodine and gram keep their bubbles */
+  var BUBBLES = { iodine: ['#f2a900', '#a84300', '#d97800'], gram: ['#b99cff', '#ff9cc2', '#8d62e8'] };
+
+  function R(a, b) { return a + Math.random() * (b - a); }
+  function bit(box, w, h, css, frames, ms, opt, html) {
+    var p = document.createElement('i');
+    p.style.cssText = 'width:' + w + 'px;height:' + h + 'px;margin:' + (-h / 2) + 'px 0 0 ' + (-w / 2) + 'px;' + css;
+    if (html) p.innerHTML = html;
+    box.appendChild(p);
+    opt = opt || {};
+    p.animate(frames, { duration: ms, delay: opt.delay || 0, easing: opt.ease || 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
+    return p;
+  }
+  function at(x, y, s, r) { return 'translate(' + (x || 0).toFixed(1) + 'px,' + (y || 0).toFixed(1) + 'px) scale(' + (s == null ? 1 : s) + ') rotate(' + (r || 0).toFixed(0) + 'deg)'; }
+  function ring(box, size, css, ms, delay, from, spin) {
+    bit(box, size, size, 'border-radius:50%;' + css, [{ transform: at(0, 0, from || .1), opacity: 1 }, { transform: at(0, 0, 1, spin), opacity: 0 }], ms, { delay: delay });
+  }
+  /* pieces thrown outwards; gravity > 0 makes them fall afterwards, < 0 lets them rise */
+  function burst(box, count, o) {
+    for (var k = 0; k < count; k++) {
+      var a = k / count * 6.283 + R(-.3, .3), r = R(o.near || 30, o.far || 64), s = R(o.min, o.max), x = Math.cos(a) * r, y = Math.sin(a) * r, g = o.gravity || 0, turn = R(-1, 1) * (o.spin || 0);
+      bit(box, s, s * (o.ratio || 1), (typeof o.css === 'function' ? o.css(k) : o.css),
+        [{ transform: at(0, 0, .3), opacity: 1 }, { transform: at(x, y, 1, turn / 2), opacity: 1, offset: .45 }, { transform: at(x * 1.25, y + g, .7, turn), opacity: 0 }],
+        R(o.ms * .8, o.ms * 1.2), { ease: o.ease }, o.html && o.html(k));
+    }
+  }
+  function art(d, fill, stroke, width) { return '<svg viewBox="0 0 24 24"><path d="' + d + '" fill="' + fill + '" stroke="' + (stroke || 'none') + '" stroke-width="' + (width || 0) + '" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
+  function pick(list, k) { return list[k % list.length]; }
+  var SPARK = 'M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z';
+  function line(box, d, color, width, w, h, ms) {
+    var p = bit(box, w, h, '', [{ opacity: 1 }, { opacity: 1, offset: .65 }, { opacity: 0 }], ms, { ease: 'linear' },
+      '<svg viewBox="0 0 ' + w + ' ' + h + '"><path pathLength="100" d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100 100"/></svg>');
+    p.querySelector('path').animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { duration: ms * .55, easing: 'ease-out', fill: 'both' });
+  }
+  function glassDrop(box, dark) {
+    var rim = dark ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.95)';
+    bit(box, 110, 110, 'border-radius:50%;-webkit-backdrop-filter:blur(3px) saturate(2.4);backdrop-filter:blur(3px) saturate(2.4);background:radial-gradient(circle,transparent 48%,rgba(90,170,255,.28) 78%,rgba(255,130,200,.34));box-shadow:inset 2px 2px 1px ' + rim + ',inset -2px -2px 2px ' + rim + ',0 8px 22px rgba(20,40,110,.3);',
+      [{ transform: at(0, 0, .15), opacity: 0 }, { transform: at(0, 0, 1.08), opacity: 1, offset: .35 }, { transform: at(0, 0, .94), opacity: 1, offset: .55 }, { transform: at(0, 0, 1.25), opacity: 0 }], 800, { ease: 'ease-out' });
+  }
+  function pixels(box, colors) {
+    for (var k = 0; k < 16; k++) {
+      var d = k < 8 ? 26 : 52, a = (k % 8) / 8 * 6.283 + (k < 8 ? 0 : .39), x = Math.round(Math.cos(a) * d / 8) * 8, y = Math.round(Math.sin(a) * d / 8) * 8;
+      bit(box, 8, 8, 'background:' + pick(colors, k) + ';', [{ transform: at(0, 0), opacity: 1 }, { transform: at(x, y), opacity: 1, offset: .7 }, { transform: at(x, y + 16), opacity: 0 }], 600, { ease: 'steps(6,end)', delay: k < 8 ? 0 : 80 });
+    }
+  }
+
+  var TAPS = {
+    light: function (b) { ring(b, 70, 'border:2.5px solid var(--sea);', 550); ring(b, 110, 'border:1.5px solid var(--sea);', 700, 90); },
+    dark: function (b) { ring(b, 150, 'background:radial-gradient(circle,var(--sea) 0,transparent 68%);mix-blend-mode:screen;', 750, 0, .15); },
+    marrowlight: function (b) {
+      var hex = function () { return art('M12 1L21.5 6.5V17.5L12 23L2.5 17.5V6.5Z', 'none', 'var(--sea)', 1.5); };
+      [[46, 0], [84, 90], [124, 180]].forEach(function (p) { bit(b, p[0], p[0], '', [{ transform: at(0, 0, .2), opacity: 1 }, { transform: at(0, 0, 1, 30), opacity: 0 }], 650, { delay: p[1] }, hex()); });
+    },
+    paper: function (b) {
+      line(b, 'M42 8C18 6 6 24 9 42C13 66 56 72 68 48C78 26 62 6 34 12', '#1f3a5f', 2.6, 76, 76, 900);
+      burst(b, 5, { min: 3, max: 7, far: 58, near: 42, ms: 700, css: 'border-radius:50%;background:#1f3a5f;' });
+    },
+    eosin: function (b) {
+      burst(b, 8, { min: 16, max: 26, far: 62, spin: 180, ms: 900, css: 'border-radius:50%;background:radial-gradient(circle,#f6a9c1 0 32%,#e0527e 55%);' });
+      burst(b, 7, { min: 4, max: 7, far: 40, near: 14, ms: 700, css: 'border-radius:50%;background:#ea5a3d;' });
+    },
+    methylene: function (b) {
+      ring(b, 130, 'background:radial-gradient(circle,rgba(10,88,181,.55),rgba(10,88,181,.22) 45%,transparent 70%);', 900, 0, .1);
+      burst(b, 7, { min: 14, max: 20, ratio: .45, far: 66, spin: 220, ms: 850, css: 'border-radius:99px;background:#3d86d8;border:1.5px solid #08438c;' });
+    },
+    mint: function (b) {
+      burst(b, 9, { min: 14, max: 24, far: 52, spin: 260, gravity: 60, ms: 1200, css: '', html: function (k) { return art('M21 3C9 3 3 9 4 20C15 21 21 15 21 3Z', pick(['#0b7a4b', '#2fa36b', '#8ccf5f'], k)); } });
+    },
+    haem: function (b) {
+      ring(b, 80, 'border:3px solid #c92a3d;', 600);
+      burst(b, 10, { min: 8, max: 15, ratio: 1.35, far: 46, near: 22, gravity: 75, ms: 900, ease: 'cubic-bezier(.3,.3,.6,1)', css: '', html: function () { return art('M12 1C16 8 20 12 20 16a8 8 0 0 1-16 0C4 12 8 8 12 1Z', '#c92a3d'); } });
+    },
+    monitor: function (b) {
+      line(b, 'M2 30H40L48 24L54 30H62L68 4L78 56L85 30H98Q108 14 118 30H158', '#3dff8b', 2.4, 160, 60, 1000);
+      ring(b, 14, 'background:#3dff8b;box-shadow:0 0 14px 4px #3dff8b;', 500, 0, .4);
+    },
+    oled: function (b) {
+      for (var k = 0; k < 12; k++) {
+        var deg = k * 30 + R(-8, 8), far = R(38, 72);
+        bit(b, 20, 1.5, 'background:linear-gradient(90deg,transparent,#fff);', [{ transform: 'rotate(' + deg + 'deg) translateX(8px) scaleX(.3)', opacity: 1 }, { transform: 'rotate(' + deg + 'deg) translateX(' + far + 'px) scaleX(1)', opacity: 0 }], R(450, 650));
+      }
+    },
+    glass: function (b) { glassDrop(b, false); },
+    glassdark: function (b) { glassDrop(b, true); },
+    seachart: function (b) {
+      ring(b, 90, 'border:2px dashed var(--sea);', 900, 0, .2, 70);
+      bit(b, 54, 54, '', [{ transform: at(0, 0, .2, -140), opacity: 0 }, { transform: at(0, 0, 1.1, 10), opacity: 1, offset: .5 }, { transform: at(0, 0, 1, 0), opacity: 0 }], 1100, { ease: 'ease-out' },
+        art('M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8ZM12 9.5a2.5 2.5 0 1 0 .1 0Z', 'var(--sea)'));
+    },
+    lantern: function (b) {
+      ring(b, 90, 'background:radial-gradient(circle,rgba(255,170,70,.75),transparent 68%);', 650, 0, .2);
+      for (var k = 0; k < 11; k++) {
+        var s = R(4, 9), x = R(-34, 34);
+        bit(b, s, s, 'border-radius:50%;background:#ffc15a;box-shadow:0 0 9px 3px rgba(255,122,40,.75);', [{ transform: at(x * .3, 0), opacity: 1 }, { transform: at(x - 12, -R(30, 55)), opacity: 1, offset: .5 }, { transform: at(x + 8, -R(80, 130), .3), opacity: 0 }], R(900, 1400), { ease: 'ease-out' });
+      }
+    },
+    aurora: function (b) { burst(b, 9, { min: 9, max: 20, far: 60, spin: 120, ms: 1000, css: '', html: function (k) { return art(SPARK, pick(['#5ef0a0', '#6fd8ff', '#c3a8ff'], k)); } }); },
+    neo: function (b) {
+      bit(b, 96, 96, '', [{ transform: at(0, 0, .1, -30), opacity: 1 }, { transform: at(0, 0, 1.1, 8), opacity: 1, offset: .35 }, { transform: at(0, 0, .95, 4), opacity: 1, offset: .65 }, { transform: at(0, 0, 0, 40), opacity: 0 }], 600, {},
+        art('M12 1L14.5 6.5L20 4L17.5 9.5L23 12L17.5 14.5L20 20L14.5 17.5L12 23L9.5 17.5L4 20L6.5 14.5L1 12L6.5 9.5L4 4L9.5 6.5Z', '#ffd23f', '#111', 1.3));
+      burst(b, 6, { min: 12, max: 17, near: 52, far: 72, spin: 270, ms: 700, css: function (k) { return 'background:' + pick(['#ff6fb5', '#3d4dff', '#22c55e'], k) + ';border:2px solid #111;box-shadow:2px 2px 0 #111;'; } });
+    },
+    pixel: function (b) { pixels(b, ['#e4453a', '#2f6fe0', '#2fa84f', '#f4b400']); },
+    sakura: function (b) {
+      burst(b, 10, { min: 12, max: 20, far: 50, spin: 300, gravity: 70, ms: 1400, ease: 'cubic-bezier(.25,.6,.5,1)', css: '', html: function (k) { return art('M12 3C16 0 22 6 18 14C16 19 13 22 12 23C11 22 8 19 6 14C2 6 8 0 12 3L12 6Z', pick(['#f29bbd', '#ffc2da', '#e8689d'], k)); } });
+    },
+    synthwave: function (b) {
+      [['#35e1ff', 70, 0], ['#ff4fa3', 110, 110]].forEach(function (p) {
+        bit(b, p[1], p[1], 'border:2px solid ' + p[0] + ';box-shadow:0 0 10px ' + p[0] + ',inset 0 0 10px ' + p[0] + ';', [{ transform: at(0, 0, .1, 45), opacity: 1 }, { transform: at(0, 0, 1, 45), opacity: 0 }], 650, { delay: p[2] });
+      });
+      for (var k = -1; k <= 1; k += 2) bit(b, 180, 2, 'background:linear-gradient(90deg,transparent,#ff4fa3,#fff,#35e1ff,transparent);', [{ transform: at(0, 0, .1), opacity: 1 }, { transform: at(0, k * 26, 1), opacity: 0 }], 550);
+    }
   };
-  var downAt = null;
-  document.addEventListener('pointerdown', function (e) { downAt = [e.clientX, e.clientY]; }, true);
-  document.addEventListener('pointerup', function (e) {
-    var from = downAt; downAt = null;
-    if (!POP[theme] || still.matches || !from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 8) return; /* a scroll, not a tap */
-    if (!e.target.closest || e.target.closest('button, a, input, select, textarea, label, summary, [data-act], [data-go], .sheet, .sheet-backdrop, .dd-pop, .quiz')) return;
-    if (flare) flare(e.clientX);
-    var box = document.createElement('div');
-    box.className = 'amb-pop'; box.style.left = e.clientX + 'px'; box.style.top = e.clientY + 'px';
-    var shape = theme === 'mint' ? 'border-radius:12px 2px 12px 2px;' : theme === 'paper' ? 'border-radius:2px;' : 'border-radius:50%;';
+  TAPS.marrowdark = TAPS.marrowlight;
+  TAPS.pixeldark = TAPS.pixel;
+
+  /* shrink each effect to a small fingertip-sized response; bigger drawings need a smaller factor */
+  var SIZE = { light: .5, dark: .5, marrowlight: .42, marrowdark: .42, paper: .55, eosin: .5, methylene: .45, mint: .45, haem: .5, monitor: .45, oled: .65,
+    glass: .45, glassdark: .45, seachart: .55, lantern: .5, aurora: .5, neo: .45, pixel: .65, pixeldark: .65, sakura: .45, synthwave: .42 };
+
+  function bubbles(box, colors) {
+    box.className = 'amb-pop';
     for (var k = 0; k < 9; k++) {
-      var a = k / 9 * 6.283 + Math.random() * .5, r = 28 + Math.random() * 34, s = 6 + Math.random() * 9, c = POP[theme][k % 3];
+      var a = k / 9 * 6.283 + Math.random() * .5, r = 28 + Math.random() * 34, s = 6 + Math.random() * 9, c = colors[k % 3];
       var p = document.createElement('i');
-      p.style.cssText = 'width:' + s + 'px;height:' + s + 'px;background:' + c + ';' + shape + (theme === 'aurora' || theme === 'gram' ? 'box-shadow:0 0 10px 2px ' + c + ';' : '') +
+      p.style.cssText = 'width:' + s + 'px;height:' + s + 'px;background:' + c + ';border-radius:50%;' + (theme === 'gram' ? 'box-shadow:0 0 10px 2px ' + c + ';' : '') +
         '--dx:' + (Math.cos(a) * r).toFixed(0) + 'px;--dy:' + (Math.sin(a) * r).toFixed(0) + 'px;--r:' + (Math.random() * 240 - 120).toFixed(0) + 'deg;';
       box.appendChild(p);
     }
+  }
+
+  var downAt = null;
+  document.addEventListener('pointerdown', function (e) { downAt = e.button > 0 ? null : [e.clientX, e.clientY]; }, true);
+  document.addEventListener('pointerup', function (e) {
+    var from = downAt; downAt = null;
+    if (still.matches || !from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 8) return; /* a scroll, not a tap */
+    if (!e.target.closest || e.target.closest('button, a, input, select, textarea, label, summary, [data-act], [data-go], .sheet, .sheet-backdrop, .dd-pop, .quiz')) return;
+    var name = theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    if (flare) flare(e.clientX);
+    var box = document.createElement('div');
+    box.className = 'tap-fx'; box.setAttribute('aria-hidden', 'true'); box.style.left = e.clientX + 'px'; box.style.top = e.clientY + 'px';
+    if (BUBBLES[name]) bubbles(box, BUBBLES[name]); else (TAPS[name] || TAPS.light)(box);
+    if (!BUBBLES[name]) box.style.transform = 'scale(' + (SIZE[name] || .5) + ')';
     document.body.appendChild(box);
-    setTimeout(function () { box.remove(); }, 900);
+    setTimeout(function () { box.remove(); }, 1800);
   }, true);
 
   new MutationObserver(build).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
